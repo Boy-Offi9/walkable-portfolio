@@ -1,6 +1,6 @@
 {
   "name": "walkable-portfolio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A first-person, walkable 3D portfolio built with three.js and Vite. Day and night cycle, live weather, generated music, and one config file for all content.",
   "private": true,
   "type": "module",
