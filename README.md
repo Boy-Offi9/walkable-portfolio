@@ -124,7 +124,7 @@ Everything works with no files. To upgrade the look, fill in `assets` in `src/co
 The build is static, so any static host works. `vite.config.js` uses `base: './'`, which keeps asset paths relative.
 
 - **Vercel or Netlify:** import the repo. Build command `npm run build`, output directory `dist`.
-- **GitHub Pages:** publish the `dist` folder.
+- **GitHub Pages:** a workflow is included at `.github/workflows/deploy.yml` — every push to `main` builds and publishes automatically. Enable it once under **Settings → Pages → Source: GitHub Actions**. The site then serves at `https://boy-offi9.github.io/walkable-portfolio/` (subpath hosting works because `base` is `'./'` in `vite.config.js`).
 
 Fonts (Exo 2 and Caveat) load from Google Fonts. Weather needs network access to Open-Meteo. Everything else works offline.
 
