@@ -438,6 +438,13 @@ function applyQuality(t) {
 }
 const guard = { on: qpref === 'auto', last: 0, acc: 0, n: 0, clean: 0, start: performance.now() + 3000 };
 addEventListener('resize', size);
+let photo = false;
+addEventListener('keydown', e => {
+  if (e.key.toLowerCase() !== 'h' || !entered || list.active) return;
+  if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  photo = !photo;
+  ui.photo(photo);
+});
 size();
 syncPost();
 

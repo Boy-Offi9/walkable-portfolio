@@ -71,8 +71,14 @@ export function buildTerminal(ctx) {
         sv.theme = 'gold';
         sv.partyT = 4;
       } else if (a[0] === 'help')
-        say('help  whoami  ls  open <n>', 'theme cyber|rgb|matrix|vapor|amber', 'weather  clear');
-      else if (a[0] === 'whoami') say(`${site.name}, ${site.role}`);
+        say('help  whoami  ls  open <n>  skills  contact', 'theme cyber|rgb|matrix|vapor|amber', 'weather  clear');
+      else if (a[0] === 'skills') {
+        say('skills:');
+        site.skills.forEach(s => say('  ' + s));
+      } else if (a[0] === 'contact') {
+        say(site.email);
+        site.links.forEach(l => say(`${l.label.toLowerCase()}: ${l.url.replace(/^https?:\/\//, '')}`));
+      } else if (a[0] === 'whoami') say(`${site.name}, ${site.role}`);
       else if (a[0] === 'ls' || a[0] === 'projects') projects.forEach((p, i) => say(`${i + 1}. ${p.title}`));
       else if (a[0] === 'open') {
         const n = parseInt(a[1], 10);

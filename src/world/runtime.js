@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { C, DAY_HOR, DAY_TOP, DUSK_HOR, DUSK_TOP, GRAY_HOR, GRAY_TOP, NIGHT_HOR, NIGHT_TOP, TUNE, WHITE, cvs, hr, mix, mkTex, ss } from '../world/utils.js';
 
 export function buildRuntime(ctx) {
-    const { CEIL_N, D, DN, LEDC, PH, PW, R, RMq, THREE, beam, beams, birds, boards, book, bx, cars, ceil, ceilMat, ceilPl, chair, cityG, cloudMats, clouds, col, curtains, cvR, cyl, day, dcarBody, dcarCab, dcars, deploy, drawTerm, drone, dust, dustA, dustB, dustG, dustM, endFlip, fans, fill, floor, gantry, glareM, glowL, haloTex, halos, hemi, holoD, hot, hourH, hubPaint, hueOf, leafG, ledM, ledRug, ledRugM, leds, mergeGeometries, minH, neon, night, opts, paintReel, paintRight, penG, penRest, penTarget, plaster, pobj, rainbow, rbMat, rbMats, redo, rgb, rgbA, rgbB, rgbC, rnd, room, rotors, s, scan, scene, scr, sky, skyU, st, std, stepRain, stopVid, sun, tR, term, towerBody, towerMat, train, trees, tv, tvTex, tx2, vac, veh, wood } = ctx;
+    const { CEIL_N, D, DN, LEDC, PH, PW, R, RMq, THREE, beam, beams, birds, boards, book, bx, cars, ceil, ceilMat, ceilPl, chair, cityG, cloudMats, clouds, col, curtains, cvR, cyl, day, dcarBody, dcarCab, dcars, deploy, drawTerm, drone, dust, dustA, dustB, dustG, dustM, endFlip, fans, fill, floor, gantry, glareM, glowL, haloTex, halos, hemi, holoD, hot, hourH, hubPaint, hueOf, leafG, ledM, ledRug, ledRugM, leds, mergeGeometries, minH, neon, night, opts, paintReel, paintRight, penG, penRest, penTarget, plaster, pobj, rainbow, rbMat, rbMats, redo, rgb, rgbA, rgbB, rgbC, rnd, room, rotors, s, scan, scene, scr, shootStar, sky, skyU, st, std, stepRain, stopVid, sun, tR, term, towerBody, towerMat, train, trees, tv, tvTex, tx2, vac, veh, wood } = ctx;
 
 // ---- Sun shafts ----
   const shaftTex = tx2(32, 128, (x, W, H) => {
@@ -321,6 +321,10 @@ export function buildRuntime(ctx) {
     });
   }
 
+    let starT = 6 + Math.random() * 8,
+    starLife = 0;
+  const starMat = shootStar.material;
+
   function update(t, dt, RM, cam, beat = 0) {
     s.partyT = Math.max(0, s.partyT - dt);
     const w = RM ? 0 : 1,
@@ -526,6 +530,25 @@ export function buildRuntime(ctx) {
       }
     }
     if (night.visible) {
+      starT -= dt * w;
+      if (starT <= 0 && starLife <= 0) {
+        starLife = 1;
+        shootStar.position.set(60 + rnd() * 120, 34 + rnd() * 26, -140 - rnd() * 60);
+        shootStar.rotation.set(0, 0, -0.62);
+        shootStar.visible = true;
+      }
+      if (starLife > 0) {
+        starLife -= dt * 1.7;
+        const k = Math.max(0, starLife);
+        shootStar.position.x -= dt * 90;
+        shootStar.position.y -= dt * 56;
+        starMat.opacity = Math.sin(k * Math.PI) * 0.9;
+        if (k <= 0) {
+          starLife = 0;
+          shootStar.visible = false;
+          starT = 5 + rnd() * 10;
+        }
+      }
       cars.forEach((c, i) => {
         c.p += c.v * dt * w;
         if (c.ax) {

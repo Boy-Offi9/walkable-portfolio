@@ -1267,3 +1267,18 @@ body.touring #labels {
   color: var(--mut);
   font-size: 13px;
 }
+
+/* Photo mode (H): hide every overlay for clean screenshots. */
+body.photo #panel,
+body.photo #menu,
+body.photo #dock,
+body.photo #mark,
+body.photo #mark2,
+body.photo #status,
+body.photo #clock,
+body.photo #pills,
+body.photo #hint,
+body.photo #scrim {
+  opacity: 0;
+  pointer-events: none;
+}

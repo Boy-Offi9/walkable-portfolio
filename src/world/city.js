@@ -501,5 +501,21 @@ export function buildCity(ctx) {
   );
   board(String(site.skills[0] || 'Code').toUpperCase(), 46, 30, -16);
 
-  Object.assign(ctx, { beams, birds, board, boards, cars, cloudMats, clouds, day, dcarBody, dcarCab, dcars, glassD, night, roofM, towerMat, train, trees, veh });
+  // Shooting star: a brief streak that fires every few seconds at night.
+  const starMat = new THREE.MeshBasicMaterial({
+      color: 0xdff2ff,
+      transparent: true,
+      opacity: 0,
+      toneMapped: false,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+    shootStar = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.06), starMat);
+  shootStar.visible = false;
+  shootStar.raycast = () => {};
+  night.add(shootStar);
+  let starT = 6 + rnd() * 8,
+    starLife = 0;
+
+  Object.assign(ctx, { beams, birds, board, boards, cars, cloudMats, clouds, day, dcarBody, dcarCab, dcars, glassD, night, roofM, shootStar, towerMat, train, trees, veh });
 }

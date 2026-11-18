@@ -433,6 +433,10 @@ export function initUI(site, st, act) {
     setLive(on) {
       if (liveB) liveB.textContent = on ? 'Live: On' : 'Live weather';
     },
+    photo(on) {
+      document.body.classList.toggle('photo', on);
+      $('hint').style.opacity = on ? 0 : '';
+    },
     close: () => setOpen(false),
     show(s) {
       cs = s;
