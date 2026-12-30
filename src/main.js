@@ -8,6 +8,8 @@ import { createLabels } from './labels.js';
 import { applyAssets, resolveAssets } from './assets.js';
 import { createMusic } from './music.js';
 import { fetchWeather } from './weather.js';
+import { fetchActivity } from './activity.js';
+import { setActivityData } from './screens.js';
 import { createTour } from './tour.js';
 import { createList } from './list.js';
 
@@ -235,6 +237,19 @@ if (site.weather && site.weather.lat != null) {
   loadWeather();
   setInterval(loadWeather, 15 * 60 * 1000);
 }
+
+// Live GitHub activity for the wall screen. The login comes from the config's
+// github field, falling back to the GitHub link so forks light up too.
+async function loadActivity() {
+  const login =
+    site.github ||
+    (site.links.find(l => /github\.com/.test(l.url))?.url.match(/github\.com\/(.*)/)?.[1] ?? '');
+  if (!login) return;
+  const data = await fetchActivity(login.split('/')[0].replace(/\.git$/, ''));
+  if (data) setActivityData(data);
+}
+loadActivity();
+setInterval(loadActivity, 10 * 60 * 1000);
 
 const ray = new THREE.Raycaster(),
   v2 = new THREE.Vector2();

@@ -433,7 +433,7 @@ export function buildDesk(ctx) {
   };
   wallScr(-3.1, 2.18, 0.72, 0.41, 'net', 4, 256, 144);
   wallScr(-2.2, 2.18, 0.72, 0.41, 'map', 5, 256, 144);
-  wallScr(-1.3, 2.18, 0.72, 0.41, 'stats', 6, 256, 144);
+  wallScr(-1.3, 2.18, 0.72, 0.41, 'activity', 6, 256, 144);
   wallScr(-3.76, 1.95, 0.36, 0.62, 'code', 7, 144, 256);
   wallScr(-0.64, 1.95, 0.36, 0.62, 'hex', 8, 144, 256);
   const holoP = pivot(-1.15, 0.76, -4.36, true);
