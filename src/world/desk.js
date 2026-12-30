@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { cvs, hr, mkTex, rr } from '../world/utils.js';
 
 export function buildDesk(ctx) {
-  const { A, PBR, THREE, accent, bx, cream, cyl, dark, frameM, grp, leaf, makeScreen, metal, metalL, pbrT, pcTex, put, rbMat, rgbMat, room, scene, screenMat, std, walnut } = ctx;
+  const { A, PBR, THREE, accent, bx, cream, cyl, dark, frameM, grp, leaf, makeScreen, metal, metalL, pbrT, pcTex, put, rbMat, redo, rgbMat, room, scene, screenMat, site, s: sv, std, walnut } = ctx;
 
 // ---- Workstation ----
   const deploy = [],
@@ -162,6 +162,15 @@ export function buildDesk(ctx) {
   put(new THREE.TorusGeometry(0.034, 0.004, 6, 24), rgbMat(0.5), 0.147, 0.3, -0.14, tower, false).rotation.y =
     Math.PI / 2;
   bx(0.026, 0.4, 0.15, pbrT(PBR.brushed, 0.3, 0x2a2f36, { metalness: 0.8 }), 0.123, 0.24, 0.14, tower);
+  // cable runs: monitor and side displays drop behind the desk into the tower
+  [
+    [-2.2, 0.16],
+    [-3.35, 0.1],
+    [-1.05, 0.22],
+  ].forEach(([cx2, sl]) => {
+    cyl(0.004, 0.004, 0.24, 5, std(0x14171d, 0.5, 0.4), cx2 + 0.05, 0.64, -4.85, room).rotation.x = sl;
+    cyl(0.004, 0.004, 0.18, 5, std(0x14171d, 0.5, 0.4), cx2 + 0.09, 0.5, -4.9, room).rotation.x = 1.2;
+  });
   const tube = (pts, z0) => {
     for (let k = 0; k < pts.length - 1; k++) {
       const [y1, z1] = pts[k],
@@ -276,14 +285,27 @@ export function buildDesk(ctx) {
     for (let c = 0; c < 14; c++) {
       rr(kdx, 5 + c * 17.5, 5 + r * 18.5, 14.5, 15, 3);
       kdx.fill();
+      kdx.fillStyle = 'rgba(255,255,255,.5)';
+      rr(kdx, 6.5 + c * 17.5, 6.5 + r * 18.5, 11.5, 4, 2);
+      kdx.fillStyle = '#c9ced5';
     }
+  // accent Esc + spacebar, matching the real board layout
+  kdx.fillStyle = `rgb(${site.accentColor.split(' ').join(',')})`;
+  rr(kdx, 5, 5, 14.5, 15, 3);
+  kdx.fill();
+  kdx.fillStyle = '#dde1e7';
+  rr(kdx, 5 + 4 * 17.5, 5 + 3 * 18.5, 14.5 + 4 * 17.5, 15, 3);
+  kdx.fill();
   bx(0.44, 0.012, 0.14, white, 0, 0.006, 0, dayDesk);
   const kd = new THREE.Mesh(new THREE.PlaneGeometry(0.43, 0.13), std(0xffffff, 0.6, 0, { map: mkTex(kdC) }));
   kd.rotation.x = -Math.PI / 2;
   kd.position.y = 0.0125;
   dayDesk.add(kd);
+  // shaped mouse on the pad
+  const dm = put(new THREE.SphereGeometry(0.05, 14, 10), white, 0.4, 0.021, 0, dayDesk);
+  dm.scale.set(1.1, 0.5, 1.6);
+  put(new THREE.CylinderGeometry(0.004, 0.004, 0.012, 10), metalL, 0.4, 0.038, -0.014, dayDesk);
   bx(0.3, 0.004, 0.24, std(0x3a4048, 0.9), 0.4, 0.002, 0, dayDesk);
-  bx(0.06, 0.024, 0.1, white, 0.4, 0.016, 0, dayDesk);
   cyl(0.07, 0.08, 0.015, 16, metal, -0.95, 0.008, -0.15, dayDesk);
   bx(0.015, 0.35, 0.015, metal, -0.95, 0.19, -0.15, dayDesk);
   const la = bx(0.015, 0.28, 0.015, metal, -0.88, 0.38, -0.15, dayDesk);
@@ -312,16 +334,57 @@ export function buildDesk(ctx) {
       -0.22 + Math.sin(k * 1.6) * 0.02,
       dayDesk
     ).scale.set(0.8, 1.3, 0.8);
-  bx(
-    0.07,
-    0.14,
-    0.008,
-    std(0x1a2a44, 0.2, 0, { emissive: 0x274b7a, emissiveIntensity: 0.7 }),
-    -0.55,
-    0.08,
-    0.02,
-    dayDesk
-  ).rotation.x = -0.3;
+  // phone lying by the lamp, light lockscreen
+  const pdC = cvs(128, 256),
+    pdx = pdC.getContext('2d'),
+    pdT = mkTex(pdC);
+  const paintPhoneDay = () => {
+    pdx.fillStyle = '#eef1f6';
+    pdx.fillRect(0, 0, 128, 256);
+    pdx.fillStyle = '#1d2f52';
+    pdx.font = '700 44px "Exo 2",sans-serif';
+    pdx.textAlign = 'center';
+    const m = Math.round(sv.curH * 60) % 1440;
+    pdx.fillText(
+      String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'),
+      64,
+      70
+    );
+    pdx.fillStyle = 'rgba(29,47,82,.55)';
+    pdx.font = '500 15px "Exo 2",sans-serif';
+    pdx.fillText(`${site.name.split(' ')[0]}'s dev phone`, 64, 94);
+    [
+      ['GitHub', '3 notifications'],
+      ['Mail', '1 unread'],
+    ].forEach(([t, d], i) => {
+      pdx.fillStyle = 'rgba(29,47,82,.08)';
+      rr(pdx, 10, 130 + i * 42, 108, 34, 8);
+      pdx.fill();
+      pdx.fillStyle = '#1d2f52';
+      pdx.font = '600 14px "Exo 2",sans-serif';
+      pdx.textAlign = 'left';
+      pdx.fillText(t, 18, 151 + i * 42);
+      pdx.fillStyle = 'rgba(29,47,82,.5)';
+      pdx.font = '400 12px "Exo 2",sans-serif';
+      pdx.fillText(d, 18, 160 + i * 42);
+    });
+    pdx.textAlign = 'center';
+    pdT.needsUpdate = true;
+  };
+  paintPhoneDay();
+  redo.push(paintPhoneDay);
+  const pdG = new THREE.Group();
+  pdG.position.set(-0.55, 0.006, 0.02);
+  pdG.rotation.y = 0.7;
+  dayDesk.add(pdG);
+  bx(0.075, 0.004, 0.15, std(0x20242c, 0.5, 0.5), 0, 0, 0, pdG);
+  const pdS = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.066, 0.14),
+    new THREE.MeshBasicMaterial({ map: pdT })
+  );
+  pdS.rotation.x = -Math.PI / 2;
+  pdS.position.y = 0.0025;
+  pdG.add(pdS);
   bx(0.21, 0.014, 0.15, cream, 0.55, 0.007, 0.06, dayDesk).rotation.y = 0.2;
   const dayWall = pivot(-2.2, 2.0, -4.97, false),
     art = (seed, w, h) => {
@@ -368,9 +431,33 @@ export function buildDesk(ctx) {
   kx.fillStyle = '#0c0e12';
   for (let r = 0; r < 5; r++)
     for (let c = 0; c < 15; c++) {
+      // per-key top highlight so caps read as 3D, not stickers
+      kx.fillStyle = '#0c0e12';
       rr(kx, 3 + c * 16.8, 3 + r * 18.4, 14, 15.5, 3);
       kx.fill();
+      kx.fillStyle = 'rgba(255,255,255,.07)';
+      rr(kx, 4.5 + c * 16.8, 4.5 + r * 18.4, 11, 4, 2);
+      kx.fill();
     }
+  // accent keycaps: Esc, WASD, arrows
+  const kcA = `rgba(${A.split(' ').join(',')},.9)`;
+  [
+    [3, 3],
+    [3 + 16.8, 3 + 18.4],
+    [3 + 2 * 16.8, 3 + 18.4],
+    [3 + 16.8, 3 + 2 * 18.4],
+    [3 + 7 * 16.8, 3 + 4 * 18.4],
+    [3 + 8 * 16.8, 3 + 4 * 18.4],
+    [3 + 9 * 16.8, 3 + 4 * 18.4],
+  ].forEach(([px, py]) => {
+    kx.fillStyle = kcA;
+    rr(kx, px, py, 14, 15.5, 3);
+    kx.fill();
+  });
+  // spacebar
+  kx.fillStyle = '#151920';
+  rr(kx, 3 + 3 * 16.8, 3 + 4 * 18.4, 14 + 3 * 16.8, 15.5, 3);
+  kx.fill();
   const keys = new THREE.Mesh(
     new THREE.PlaneGeometry(0.44, 0.13),
     new THREE.MeshBasicMaterial({ map: mkTex(kc), transparent: true })
@@ -378,6 +465,8 @@ export function buildDesk(ctx) {
   keys.rotation.x = -Math.PI / 2;
   keys.position.set(0, 0.0135, 0.1);
   nA.add(keys);
+  // RGB underglow bleeding from under the deck
+  bx(0.45, 0.004, 0.14, rgbMat(0.4), 0, 0.002, 0.1, nA, false);
   const padC = cvs(256, 128),
     pxx = padC.getContext('2d'),
     pgr = pxx.createLinearGradient(0, 0, 256, 0);
@@ -394,7 +483,75 @@ export function buildDesk(ctx) {
   pad.rotation.x = -Math.PI / 2;
   pad.position.set(0.6, 0.0025, 0.08);
   nA.add(pad);
-  bx(0.06, 0.03, 0.1, dark, 0.6, 0.017, 0.08, nA);
+  // shaped mouse: shell, splitter line, wheel, LED edge
+  const nm = put(
+    new THREE.SphereGeometry(0.05, 14, 10),
+    std(0x191d24, 0.35, 0.7),
+    0.6,
+    0.022,
+    0.08,
+    nA
+  );
+  nm.scale.set(1.15, 0.5, 1.7);
+  put(new THREE.CylinderGeometry(0.004, 0.004, 0.012, 10), metal, 0.6, 0.041, 0.06, nA);
+  bx(0.002, 0.004, 0.09, rgbMat(0.45), 0.6, 0.036, 0.08, nA, false);
+  bx(0.075, 0.004, 0.13, rgbMat(0.3), 0.6, 0.004, 0.08, nA, false);
+  // phone with a live lockscreen, left of the deck
+  const phC = cvs(128, 256),
+    phx = phC.getContext('2d'),
+    phT = mkTex(phC);
+  const paintPhone = () => {
+    const g = phx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, '#101423');
+    g.addColorStop(1, '#1a1030');
+    phx.fillStyle = g;
+    phx.fillRect(0, 0, 128, 256);
+    phx.fillStyle = `rgba(${A.split(' ').join(',')},.9)`;
+    phx.font = '700 44px "Exo 2",sans-serif';
+    phx.textAlign = 'center';
+    const m = Math.round(sv.curH * 60) % 1440;
+    phx.fillText(
+      String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'),
+      64,
+      70
+    );
+    phx.fillStyle = 'rgba(255,255,255,.55)';
+    phx.font = '500 15px "Exo 2",sans-serif';
+    phx.fillText(`${site.name.split(' ')[0]}'s dev phone`, 64, 94);
+    // notification chips
+    [
+      ['GitHub', '3 notifications'],
+      ['CI', 'build passing'],
+      ['Mail', '1 unread'],
+    ].forEach(([t, d], i) => {
+      phx.fillStyle = 'rgba(255,255,255,.1)';
+      rr(phx, 10, 130 + i * 40, 108, 32, 8);
+      phx.fill();
+      phx.fillStyle = i ? 'rgba(255,255,255,.75)' : `rgb(${A.split(' ').join(',')})`;
+      phx.font = '600 14px "Exo 2",sans-serif';
+      phx.textAlign = 'left';
+      phx.fillText(t, 18, 150 + i * 40);
+      phx.fillStyle = 'rgba(255,255,255,.45)';
+      phx.font = '400 12px "Exo 2",sans-serif';
+      phx.fillText(d, 18, 158 + i * 40);
+    });
+    phx.textAlign = 'center';
+    phT.needsUpdate = true;
+  };
+  paintPhone();
+  redo.push(paintPhone);
+  const phG = new THREE.Group();
+  phG.position.set(-0.42, 0.008, 0.12);
+  phG.rotation.y = -0.5;
+  nA.add(phG);
+  bx(0.075, 0.004, 0.15, std(0x11141c, 0.4, 0.6), 0, 0, 0, phG);
+  const phS = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.066, 0.14),
+    new THREE.MeshBasicMaterial({ map: phT })
+  );
+  phS.rotation.x = -Math.PI / 2;
+  phS.position.y = 0.0025;
+  phG.add(phS);
   cyl(0.05, 0.06, 0.012, 12, metal, -0.8, 0.006, -0.15, nA);
   cyl(0.008, 0.008, 0.22, 6, metal, -0.8, 0.12, -0.15, nA);
   const hb = put(new THREE.TorusGeometry(0.075, 0.012, 8, 20, Math.PI), dark, -0.8, 0.24, -0.15, nA);

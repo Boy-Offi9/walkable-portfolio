@@ -448,13 +448,24 @@ export function buildRuntime(ctx) {
       if (!tvNear) stopVid();
       else if (s.tvAcc > (s.reelVid ? 0.04 : 0.1)) {
         s.tvAcc = 0;
-        paintReel(t);
+        // a paint error here must never take down the whole frame loop
+        try {
+          paintReel(t);
+        } catch (e) {
+          console.warn('reel paint failed', e);
+        }
       }
     }
     if (s.writeT >= 0) {
       s.writeT += dt / 2.6;
-      const pr = Math.min(1, s.writeT),
+      const pr = Math.min(1, s.writeT);
+      let tip = null;
+      try {
         tip = paintRight(cvR, s.page, pr);
+      } catch (e) {
+        console.warn('notebook paint failed', e);
+        s.writeT = -1;
+      }
       tR.needsUpdate = true;
       if (tip) {
         penTarget.x = 0.005 + (tip.x / PW) * 0.29;
