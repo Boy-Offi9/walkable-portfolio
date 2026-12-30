@@ -206,10 +206,16 @@ export function buildNotebook(ctx) {
       if (fr <= 0) break;
       x.save();
       if (fr < 1) {
+        // slanted reveal edge so it reads as handwriting, not a wipe
+        const ex = 84 + items[i].w * fr;
         x.beginPath();
-        x.rect(0, 0, 84 + items[i].w * fr, PH);
+        x.moveTo(0, 0);
+        x.lineTo(ex, 0);
+        x.lineTo(ex - 46, PH);
+        x.lineTo(0, PH);
+        x.closePath();
         x.clip();
-        tip = { x: 84 + items[i].w * fr, y: items[i].y };
+        tip = { x: ex, y: items[i].y };
       }
       items[i].f();
       x.restore();
@@ -452,10 +458,40 @@ export function buildNotebook(ctx) {
       }
     }
     if (im) {
+      // Stage the card on a dark backdrop, contained. OG cards are light and
+      // cover-fitting them full-bleed turns the whole TV white under the
+      // screen glow, drowning the title overlay.
       const iw = im.videoWidth || im.width,
         ih = im.videoHeight || im.height,
-        sc = Math.max(W / iw, H / ih);
-      x.drawImage(im, (W - iw * sc) / 2, (H - ih * sc) / 2, iw * sc, ih * sc);
+        isVid = !!im.videoWidth,
+        sc = isVid ? Math.max(W / iw, H / ih) : Math.min((W * 0.72) / iw, (H * 0.6) / ih),
+        dh = ih * sc,
+        dx = (W - dw) / 2,
+        dy = H * 0.42 - dh / 2;
+      const gg = x.createRadialGradient(W / 2, H * 0.42, 40, W / 2, H * 0.42, W * 0.55);
+      gg.addColorStop(0, `rgba(${A},.3)`);
+      gg.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = gg;
+      x.fillRect(0, 0, W, H);
+      x.save();
+      x.shadowColor = 'rgba(0,0,0,.65)';
+      x.shadowBlur = 46;
+      x.fillStyle = '#101828';
+      rr(x, dx - 7, dy - 7, dw + 14, dh + 14, 20);
+      x.fill();
+      x.restore();
+      x.strokeStyle = `rgba(${A},.5)`;
+      x.lineWidth = 2;
+      rr(x, dx - 7, dy - 7, dw + 14, dh + 14, 20);
+      x.stroke();
+      x.save();
+      rr(x, dx, dy, dw, dh, 14);
+      x.clip();
+      x.drawImage(im, dx, dy, dw, dh);
+      // settle light cards so they stop glowing
+      x.fillStyle = 'rgba(8,12,24,.18)';
+      x.fillRect(dx, dy, dw, dh);
+      x.restore();
     } else {
       const g = x.createLinearGradient(0, 0, W, H);
       g.addColorStop(0, `rgba(${A},.6)`);

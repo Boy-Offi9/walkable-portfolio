@@ -132,7 +132,8 @@ export function buildTerminal(ctx) {
     rx.fill();
     for (let i = 0; i < 6; i++) {
       rr(rx, PWd / 2 - 118 + i * 40, PHt - 46, 30, 30, 8);
-      rx.fillStyle = `hsl(${i * 55 + 190},60%,55%)`;
+      // accent-tinted dock instead of rainbow squares
+      rx.fillStyle = i === 0 ? `rgb(${A})` : `rgba(${A},${0.75 - i * 0.1})`;
       rx.fill();
     }
   };

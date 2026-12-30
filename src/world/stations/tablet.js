@@ -5,16 +5,19 @@ export function buildTablet(ctx) {
   const { screen, site, cr, cg, cb } = ctx;
 
 // ---- Tablet screen ----
-  // Dark HUD look, same language as the wall screens: accent-tinted panels
-  // with the full skill names legible, no rainbow tiles or fake chrome.
+  // Dark HUD look that matches the wall screens: bracket corners, gradient
+  // panels with an accent top edge, big legible type, segmented sync bar.
   const tabTex = screen(640, 440, (x, W, H) => {
+    const A = `rgb(${site.accentColor.split(' ').join(',')})`;
+    const skills = site.skills.slice(0, 8);
+
     const g = x.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#0b0e1c');
-    g.addColorStop(1, `rgb(${(cr * 0.35) | 0},${(cg * 0.3) | 0},${(cb * 0.5) | 0})`);
+    g.addColorStop(0, '#0a0d1a');
+    g.addColorStop(1, `rgb(${(cr * 0.32) | 0},${(cg * 0.28) | 0},${(cb * 0.5) | 0})`);
     x.fillStyle = g;
     x.fillRect(0, 0, W, H);
-    // faint grid so it reads as a device, not a poster
-    x.strokeStyle = 'rgba(255,255,255,.05)';
+    // faint grid
+    x.strokeStyle = 'rgba(255,255,255,.045)';
     x.lineWidth = 1;
     for (let gx = 0; gx < W; gx += 32) {
       x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke();
@@ -22,72 +25,121 @@ export function buildTablet(ctx) {
     for (let gy = 0; gy < H; gy += 32) {
       x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke();
     }
+    // soft accent bloom top-left
+    const bl = x.createRadialGradient(70, 60, 8, 70, 60, 260);
+    bl.addColorStop(0, `rgba(${site.accentColor.split(' ').join(',')},.16)`);
+    bl.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = bl;
+    x.fillRect(0, 0, W, H);
 
-    const A = `rgb(${site.accentColor.split(' ').join(',')})`;
-    const skills = site.skills.slice(0, 8);
+    // HUD corner brackets
+    x.strokeStyle = `rgba(${site.accentColor.split(' ').join(',')},.9)`;
+    x.lineWidth = 3;
+    const B = 22,
+      P = 14;
+    [
+      [P, P, 1, 1],
+      [W - P, P, -1, 1],
+      [P, H - P, 1, -1],
+      [W - P, H - P, -1, -1],
+    ].forEach(([cx, cy, sx, sy]) => {
+      x.beginPath();
+      x.moveTo(cx + sx * B, cy);
+      x.lineTo(cx, cy);
+      x.lineTo(cx, cy + sy * B);
+      x.stroke();
+    });
 
     // header
     x.fillStyle = '#fff';
-    x.font = '700 26px "Exo 2",sans-serif';
-    x.fillText('SKILLS', 24, 38);
+    x.font = '800 30px "Exo 2",sans-serif';
+    x.fillText('SKILLS', 40, 46);
     const tw = x.measureText('SKILLS').width;
-    x.fillStyle = A;
-    x.fillRect(24, 46, tw, 3);
+    const ug = x.createLinearGradient(40, 0, 40 + tw, 0);
+    ug.addColorStop(0, `rgb(${site.accentColor.split(' ').join(',')})`);
+    ug.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = ug;
+    x.fillRect(40, 54, tw, 3);
     x.fillStyle = 'rgba(255,255,255,.55)';
-    x.font = '500 17px ui-monospace,Menlo,monospace';
+    x.font = '500 16px ui-monospace,Menlo,monospace';
     x.textAlign = 'right';
-    x.fillText(`${skills.length} MODULES · SYNCED`, W - 24, 38);
+    x.fillText(`${skills.length} MODULES · SYNCED`, W - 40, 45);
     x.textAlign = 'left';
 
-    // tiles: 4 × 2 dark panels, accent hairline, full name centred
+    // tiles: 4 × 2 gradient panels, accent top edge, hue ring monogram
     const cols = 4,
       tw2 = 140,
-      th = 150,
-      gapX = (W - 48 - cols * tw2) / (cols - 1),
-      gapY = 22,
-      y0 = 76;
+      th = 146,
+      gapX = (W - 80 - cols * tw2) / (cols - 1),
+      gapY = 20,
+      y0 = 80;
     skills.forEach((s, i) => {
-      const cx = 24 + (i % cols) * (tw2 + gapX),
-        cy = y0 + Math.floor(i / cols) * (th + gapY);
-      x.fillStyle = 'rgba(255,255,255,.06)';
-      rr(x, cx, cy, tw2, th, 16);
+      const cx = 40 + (i % cols) * (tw2 + gapX),
+        cy = y0 + Math.floor(i / cols) * (th + gapY),
+        hue = (i * 47 + 200) % 360,
+        ac = site.accentColor.split(' ').join(',');
+      const tg = x.createLinearGradient(0, cy, 0, cy + th);
+      tg.addColorStop(0, 'rgba(255,255,255,.10)');
+      tg.addColorStop(1, 'rgba(255,255,255,.03)');
+      x.fillStyle = tg;
+      rr(x, cx, cy, tw2, th, 14);
       x.fill();
-      x.strokeStyle = `rgba(${site.accentColor.split(' ').join(',')},${0.35 + (i % 3) * 0.2})`;
-      x.lineWidth = 1.5;
-      rr(x, cx + 0.5, cy + 0.5, tw2 - 1, th - 1, 16);
+      // accent top edge
+      x.fillStyle = `rgba(${ac},.85)`;
+      rr(x, cx, cy, tw2, 3, 1.5);
+      x.fill();
+      // hairline body
+      x.strokeStyle = 'rgba(255,255,255,.10)';
+      x.lineWidth = 1;
+      rr(x, cx + 0.5, cy + 0.5, tw2 - 1, th - 1, 14);
       x.stroke();
-      // monogram chip
-      const hue = (i * 47 + 200) % 360;
-      x.fillStyle = `hsla(${hue},70%,55%,.18)`;
+
+      // monogram ring
+      x.fillStyle = `hsla(${hue},70%,55%,.16)`;
       x.beginPath();
-      x.arc(cx + tw2 / 2, cy + 52, 30, 0, 6.283);
+      x.arc(cx + tw2 / 2, cy + 50, 28, 0, 6.283);
       x.fill();
-      x.strokeStyle = `hsl(${hue},70%,60%)`;
-      x.lineWidth = 1.5;
+      x.strokeStyle = `hsla(${hue},75%,62%,.9)`;
+      x.lineWidth = 2;
+      x.stroke();
+      // ring tick at 45deg for a technical feel
+      x.beginPath();
+      x.arc(cx + tw2 / 2, cy + 50, 28, -Math.PI / 4, -Math.PI / 4 + 0.5);
+      x.strokeStyle = '#fff';
+      x.lineWidth = 3;
       x.stroke();
       x.fillStyle = '#fff';
-      x.font = '700 26px "Exo 2",sans-serif';
+      x.font = '700 24px "Exo 2",sans-serif';
       x.textAlign = 'center';
-      x.fillText(s[0].toUpperCase(), cx + tw2 / 2, cy + 61);
+      x.fillText(s[0].toUpperCase(), cx + tw2 / 2, cy + 59);
+
       // full name, shrunk to fit
-      let fs = 19;
+      let fs = 22;
       x.font = `600 ${fs}px "Exo 2",sans-serif`;
-      while (x.measureText(s).width > tw2 - 16 && fs > 12) {
+      while (x.measureText(s).width > tw2 - 14 && fs > 13) {
         fs--;
         x.font = `600 ${fs}px "Exo 2",sans-serif`;
       }
-      x.fillStyle = 'rgba(255,255,255,.92)';
-      x.fillText(s, cx + tw2 / 2, cy + th - 24, tw2 - 14);
+      x.fillStyle = 'rgba(255,255,255,.95)';
+      x.fillText(s, cx + tw2 / 2, cy + th - 30, tw2 - 12);
+
+      // status dot
+      x.fillStyle = `hsla(${hue},80%,60%,.95)`;
+      x.beginPath();
+      x.arc(cx + tw2 - 16, cy + th - 16, 3.5, 0, 6.283);
+      x.fill();
       x.textAlign = 'left';
     });
 
-    // bottom sync bar: filled, all modules live
-    x.fillStyle = 'rgba(255,255,255,.14)';
-    rr(x, 24, H - 30, W - 48, 10, 5);
-    x.fill();
-    x.fillStyle = A;
-    rr(x, 24, H - 30, W - 48, 10, 5);
-    x.fill();
+    // segmented sync bar
+    const segs = skills.length,
+      sx0 = 40,
+      sw = (W - 80 - (segs - 1) * 8) / segs;
+    for (let i = 0; i < segs; i++) {
+      x.fillStyle = i % 2 ? `rgba(${site.accentColor.split(' ').join(',')},.85)` : 'rgba(255,255,255,.22)';
+      rr(x, sx0 + i * (sw + 8), H - 34, sw, 8, 4);
+      x.fill();
+    }
   });
 
   Object.assign(ctx, { tabTex });
