@@ -157,16 +157,18 @@ export function buildNotebook(ctx) {
             x.fillStyle = '#fff';
             x.shadowColor = 'rgba(0,0,0,.3)';
             x.shadowBlur = 10;
-            x.fillRect(-150, -85, 300, 170);
+            x.fillRect(-165, -90, 330, 180);
             x.shadowBlur = 0;
             x.beginPath();
-            x.rect(-140, -75, 280, 130);
+            x.rect(-155, -80, 310, 160);
             x.clip();
-            const sc = Math.max(280 / im.width, 130 / im.height);
+            // contain, not cover: repo cards are 2:1 and cover-fit cut the
+            // repo name off the side.
+            const sc = Math.min(310 / im.width, 160 / im.height);
             x.drawImage(
               im,
               (-im.width * sc) / 2,
-              -75 + (130 - im.height * sc) / 2,
+              -80 + (160 - im.height * sc) / 2,
               im.width * sc,
               im.height * sc
             );
