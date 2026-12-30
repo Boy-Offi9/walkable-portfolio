@@ -312,6 +312,53 @@ const KINDS = {
 };
 export const SCREEN_KINDS = Object.keys(KINDS);
 
+// Live data for the activity screen, set from main.js after the fetch
+// resolves. Module-level on purpose: the painter runs every frame and only
+// ever reads this.
+let ACTIVITY = null;
+export function setActivityData(data) {
+  ACTIVITY = data;
+}
+
+KINDS.activity = (x, w, h, t, p) => {
+  chrome(x, w, h, 'GH // ACTIVITY', p, t);
+  if (!ACTIVITY) {
+    // Waiting state (or offline): the wall keeps its pulse.
+    x.fillStyle = p.c1;
+    x.font = MONO;
+    x.fillText('LINKING github.com…', 8, 30 + Math.sin(t * 3) * 2);
+    for (let i = 0; i < 14; i++) {
+      const v = 0.2 + 0.6 * hash(i, Math.floor(t * 2));
+      x.fillStyle = 'rgba(255,255,255,.14)';
+      x.fillRect(8 + i * ((w - 16) / 14), h - 20, (w - 16) / 14 - 2, 2 + v * 12);
+    }
+    return;
+  }
+  const { days, events } = ACTIVITY;
+  const barW = (w - 16) / days.length;
+  const max = Math.max(1, ...days.map((d) => d.count));
+  days.forEach((d, i) => {
+    const bh = (d.count / max) * (h * 0.34);
+    x.fillStyle = d.count ? p.c1 : 'rgba(255,255,255,.12)';
+    x.fillRect(8 + i * barW, h * 0.56 - bh, barW - 2, Math.max(bh, 2));
+  });
+  x.fillStyle = '#9aa7b8';
+  x.font = MONO;
+  x.fillText('COMMITS / EVENTS — LAST 14 DAYS', 8, h * 0.56 + 12);
+  const total = days.reduce((s, d) => s + d.count, 0);
+  x.fillStyle = p.c2;
+  x.fillText(String(total), w - 24, h * 0.56 + 12);
+  // Ticker: latest events crawl across the lower band.
+  if (events.length) {
+    const line = events[Math.floor(t / 3) % events.length];
+    const crawl = (t * 14) % (w + 200);
+    x.fillStyle = 'rgba(255,255,255,.06)';
+    x.fillRect(6, h * 0.68, w - 12, h * 0.26);
+    x.fillStyle = '#c9d4e3';
+    x.fillText('> ' + line, w - crawl, h * 0.68 + 14);
+  }
+};
+
 export function makeScreen(kind, p, w = 256, h = 144) {
   const cv = document.createElement('canvas');
   cv.width = w;

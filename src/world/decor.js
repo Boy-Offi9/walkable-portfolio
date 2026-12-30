@@ -669,7 +669,7 @@ export function buildDecor(ctx) {
       x.fillRect(hr(i, 4) * W, hr(i, 5) * H, 1 + hr(i, 6) * 4, 1 + hr(i, 7) * 3);
     }
     const pins = [],
-      pol = (X, Y, rot, g1, g2, cap) => {
+      pol = (X, Y, rot, g1, g2, cap, pim) => {
         x.save();
         x.translate(X, Y);
         x.rotate(rot);
@@ -684,24 +684,44 @@ export function buildDecor(ctx) {
         g.addColorStop(1, g2);
         x.fillStyle = g;
         x.fillRect(-45, -53, 90, 84);
-        x.fillStyle = 'rgba(0,0,0,.25)';
-        x.beginPath();
-        x.moveTo(-45, 31);
-        x.lineTo(-18, -8);
-        x.lineTo(2, 14);
-        x.lineTo(20, -14);
-        x.lineTo(45, 31);
-        x.fill();
+        if (pim) {
+          // Real shot on the polaroid when the project has one (repo card or
+          // image), contained so nothing important crops away.
+          const pw = pim.width,
+            ph = pim.height,
+            sc = Math.min(90 / pw, 84 / ph);
+          x.drawImage(pim, -45 + (90 - pw * sc) / 2, -53 + (84 - ph * sc) / 2, pw * sc, ph * sc);
+        } else {
+          x.fillStyle = 'rgba(0,0,0,.25)';
+          x.beginPath();
+          x.moveTo(-45, 31);
+          x.lineTo(-18, -8);
+          x.lineTo(2, 14);
+          x.lineTo(20, -14);
+          x.lineTo(45, 31);
+          x.fill();
+        }
         x.fillStyle = '#2a2f36';
         x.font = HAND;
         x.textAlign = 'center';
-        x.fillText(String(cap).slice(0, 11), 0, 54, 90);
+        // Two wrapped lines instead of a hard slice — 'Android & F' was the
+        // old behaviour cutting mid-word.
+        const words = String(cap).split(' ');
+        const lines = [''];
+        for (const wd of words) {
+          const test = lines[lines.length - 1] ? lines[lines.length - 1] + ' ' + wd : wd;
+          if (x.measureText(test).width > 92 && lines[lines.length - 1]) {
+            lines.push(wd);
+          } else lines[lines.length - 1] = test;
+          if (lines.length === 2) break;
+        }
+        lines.forEach((ln, li) => x.fillText(ln.slice(0, 14), 0, 46 + li * 15, 94));
         x.restore();
         pins.push([X + Math.sin(rot) * -3, Y - 58]);
       };
-    pol(90, 120, -0.1, '#ffb347', '#ff4f9a', prj(0).title);
-    pol(230, 140, 0.07, '#3dd7ff', '#27407a', prj(1).title);
-    pol(370, 118, -0.05, '#7cc36a', '#1f4f3a', prj(2).title);
+    pol(90, 120, -0.1, '#ffb347', '#ff4f9a', prj(0).title, imgs[0 % NP]);
+    pol(230, 140, 0.07, '#3dd7ff', '#27407a', prj(1).title, imgs[1 % NP]);
+    pol(370, 118, -0.05, '#7cc36a', '#1f4f3a', prj(2).title, imgs[2 % NP]);
     pol(440, 250, 0.12, '#c9a7ff', '#3b2a7a', site.world.mark || 'OA');
     pol(
       150,
@@ -779,7 +799,9 @@ export function buildDecor(ctx) {
       if (pim) {
         const pw = pim.width,
           ph = pim.height,
-          sc = Math.max(W / pw, 180 / ph);
+          // contain, not cover: the GitHub repo cards are 2:1 and cover-fit
+          // cropped their titles off the left edge. Letterbox on the gradient.
+          sc = Math.min(W / pw, 180 / ph);
         x.save();
         x.beginPath();
         x.rect(0, 0, W, 180);
