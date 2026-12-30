@@ -487,6 +487,7 @@ export function buildNotebook(ctx) {
         ih = im.videoHeight || im.height,
         isVid = !!im.videoWidth,
         sc = isVid ? Math.max(W / iw, H / ih) : Math.min((W * 0.72) / iw, (H * 0.6) / ih),
+        dw = iw * sc,
         dh = ih * sc,
         dx = (W - dw) / 2,
         dy = H * 0.42 - dh / 2;
