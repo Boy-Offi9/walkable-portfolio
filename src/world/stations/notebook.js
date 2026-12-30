@@ -2,10 +2,32 @@ import * as THREE from 'three';
 import { cvs, hr, mkTex, rr } from '../../world/utils.js';
 
 export function buildNotebook(ctx) {
-  const { A, NP, PBR, RMq, THREE, accent, bx, cyl, dk, loadImage, metal, neon, pbrT, projects, redo, remote, room, site, std, tvG, tvTex } = ctx;
+  const {
+    A,
+    NP,
+    PBR,
+    RMq,
+    THREE,
+    accent,
+    bx,
+    cyl,
+    dk,
+    loadImage,
+    metal,
+    neon,
+    pbrT,
+    projects,
+    redo,
+    remote,
+    room,
+    site,
+    std,
+    tvG,
+    tvTex,
+  } = ctx;
   const sv = ctx.s;
 
-// ---- Notebook ----
+  // ---- Notebook ----
   const PW = 512,
     PH = 704,
     imgs = [],
@@ -337,7 +359,7 @@ export function buildNotebook(ctx) {
   lb.rotation.x = Math.PI / 2;
   lb.position.set(0.15, -0.0008, 0);
   leafG.add(lb);
-  
+
   const paintStatic = () => {
     paintLeft(cvL, sv.page);
     paintRight(cvR, sv.page);
@@ -411,7 +433,7 @@ export function buildNotebook(ctx) {
       .slice(0, 2)
       .toUpperCase();
   const vids = [];
-  
+
   const vidFor = k => {
     const p = projects[k];
     if (!sv.allowVideo || !p || !p.video) return null;
@@ -538,10 +560,35 @@ export function buildNotebook(ctx) {
       if (sv.tvMode === 'home') {
         stopVid();
         tvTex.userData.go();
-      } else paintReel(performance.now() / 1000);
+        // guard the direct toggle path too (the runtime loop call is wrapped)
+      } else {
+        try {
+          paintReel(performance.now() / 1000);
+        } catch (e) {
+          console.warn('reel paint failed', e);
+        }
+      }
       return sv.tvMode;
     },
   };
 
-  Object.assign(ctx, { PH, PW, book, cream, cvR, endFlip, imgs, leafG, paintReel, paintRight, penG, penRest, penTarget, posterPaint, stopVid, tR, tv });
+  Object.assign(ctx, {
+    PH,
+    PW,
+    book,
+    cream,
+    cvR,
+    endFlip,
+    imgs,
+    leafG,
+    paintReel,
+    paintRight,
+    penG,
+    penRest,
+    penTarget,
+    posterPaint,
+    stopVid,
+    tR,
+    tv,
+  });
 }

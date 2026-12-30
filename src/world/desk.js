@@ -428,7 +428,9 @@ export function buildDesk(ctx) {
   nA.add(kg);
   const kc = cvs(256, 96),
     kx = kc.getContext('2d');
+  // opaque deck so the rainbow base plane never bleeds through the caps
   kx.fillStyle = '#0c0e12';
+  kx.fillRect(0, 0, 256, 96);
   for (let r = 0; r < 5; r++)
     for (let c = 0; c < 15; c++) {
       // per-key top highlight so caps read as 3D, not stickers
@@ -469,8 +471,12 @@ export function buildDesk(ctx) {
   bx(0.45, 0.004, 0.14, rgbMat(0.4), 0, 0.002, 0.1, nA, false);
   const padC = cvs(256, 128),
     pxx = padC.getContext('2d'),
-    pgr = pxx.createLinearGradient(0, 0, 256, 0);
-  for (let i = 0; i <= 6; i++) pgr.addColorStop(i / 6, `hsl(${i * 60},100%,50%)`);
+    // accent edge instead of a rainbow ring
+    pac = A.split(' ').join(','),
+    pgr = pxx.createLinearGradient(0, 0, 256, 128);
+  pgr.addColorStop(0, `rgba(${pac},.95)`);
+  pgr.addColorStop(0.5, 'rgba(255,255,255,.85)');
+  pgr.addColorStop(1, `rgba(${pac},.95)`);
   pxx.fillStyle = pgr;
   rr(pxx, 0, 0, 256, 128, 14);
   pxx.fill();
@@ -496,6 +502,27 @@ export function buildDesk(ctx) {
   put(new THREE.CylinderGeometry(0.004, 0.004, 0.012, 10), metal, 0.6, 0.041, 0.06, nA);
   bx(0.002, 0.004, 0.09, rgbMat(0.45), 0.6, 0.036, 0.08, nA, false);
   bx(0.075, 0.004, 0.13, rgbMat(0.3), 0.6, 0.004, 0.08, nA, false);
+  // spill: a soft accent pool under the mouse instead of a rainbow tile
+  const spill = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.2, 0.3),
+    new THREE.MeshBasicMaterial({
+      map: (() => {
+        const c = cvs(64, 96),
+          sx2 = c.getContext('2d');
+        const sg = sx2.createRadialGradient(32, 48, 4, 32, 48, 46);
+        sg.addColorStop(0, `rgba(${pac},.5)`);
+        sg.addColorStop(1, 'rgba(0,0,0,0)');
+        sx2.fillStyle = sg;
+        sx2.fillRect(0, 0, 64, 96);
+        return mkTex(c);
+      })(),
+      transparent: true,
+      depthWrite: false,
+    })
+  );
+  spill.rotation.x = -Math.PI / 2;
+  spill.position.set(0.6, 0.0035, 0.08);
+  nA.add(spill);
   // phone with a live lockscreen, left of the deck
   const phC = cvs(128, 256),
     phx = phC.getContext('2d'),

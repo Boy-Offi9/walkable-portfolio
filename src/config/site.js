@@ -1,86 +1,84 @@
 // Edit this file to make the portfolio yours.
-// This repo ships demo content so you can see the shape of everything.
-// Swap these values for your own and you are done.
 export const site = {
-  name: 'Jordan Avery',
-  role: 'Full-Stack Developer',
-  tagline: 'Building small tools that do one thing well.',
-  bio: 'Sample bio: replace this with a couple of lines about what you build and what keeps you curious. The TV reads this as About, and the menu card uses the shorter tagline.',
+  name: 'Boy Offi9',
+  role: 'Android & Full-stack Developer',
+  tagline: 'Developer tools, Android libraries, and whatever is interesting enough to take apart.',
+  bio: 'I build software across the stack — developer tools, Android libraries, reverse-engineering infrastructure, APIs, automation. Self-taught, and much of it happens on a phone running Termux. When something doesn\'t make sense, I take it apart until it does.',
   photo: '', // portrait for the TV, menu card and loading screen
   favicon: '', // tab icon, e.g. "assets/profile/icon.png"
   accentColor: '92 70 235',
-  email: 'you@example.com',
+  email: 'contact@boy-offi9-inc.my.id',
   links: [
-    { label: 'GitHub', url: 'https://github.com/octocat' },
-    { label: 'Website', url: 'https://example.com' },
-    { label: 'Email', url: 'mailto:you@example.com' },
+    { label: 'GitHub', url: 'https://github.com/Boy-Offi9' },
+    { label: 'Boy Offi9 Inc.', url: 'https://github.com/boy-offi9-inc' },
+    { label: 'Email', url: 'mailto:contact@boy-offi9-inc.my.id' },
   ],
-  skills: ['TypeScript', 'React', 'Node.js', 'Python', 'Go', 'PostgreSQL', 'Docker', 'three.js', 'Rust', 'GraphQL'],
+  skills: ['Java', 'Kotlin', 'Android', 'Jetpack Compose', 'JavaScript', 'TypeScript', 'Node.js', 'three.js', 'NestJS', 'Go', 'Termux', 'Reverse engineering'],
   // MP3 files under public/ replace the generated music. A string or a list that plays in order.
   audio: { day: [], night: [], volume: 0.8 },
   // Guided tour. Set to false to remove it, or override the text of a step.
   tour: { about: '', projects: '', skills: '', contact: '' },
   // Notebook brainstorm lines
   ideas: [
-    'Ship a side project every month',
-    'Try WebGPU for the window scene',
-    'Open-source more internal tools',
-    'Write about what I learn',
+    'Live GitHub activity on the wall',
+    'WebXR walk-through for headsets',
+    'More SciFiKit HUD components',
+    'Playfold player embeds in the notebook',
   ],
   projects: [
     {
-      title: 'Nimbus Notes',
+      title: 'Tidepull',
       role: 'Author',
       year: '2026',
-      description: 'Sample project: a local-first notes app with end-to-end sync and a tiny plugin system.',
-      tags: ['TypeScript', 'React', 'Local-first'],
-      url: 'https://github.com/octocat/Nimbus-Notes',
+      description: 'A minimal, zero-dependency media downloader — HLS & DASH, yt-dlp-style format selection, resumable downloads, subtitles and a plugin API. One small CLI, stdlib only.',
+      tags: ['TypeScript', 'CLI', 'HLS'],
+      url: 'https://github.com/boy-offi9-inc/Tidepull',
       image: '',
-      repo: 'octocat/Nimbus-Notes',
+      repo: 'boy-offi9-inc/Tidepull',
       video: '',
     },
     {
-      title: 'Pulseboard',
+      title: 'SciFiKit',
       role: 'Author',
       year: '2026',
-      description: 'Sample project: a self-hosted status page with alerting, uptime checks and a clean embed widget.',
-      tags: ['Go', 'Docker', 'Monitoring'],
-      url: 'https://github.com/octocat/Pulseboard',
+      description: 'Sci-fi UI for Android: chamfered HUD panels and glitch text, Compose-friendly. Zero dependencies.',
+      tags: ['Kotlin', 'Android', 'Jetpack Compose'],
+      url: 'https://github.com/boy-offi9-inc/scifi-ui-kit',
       image: '',
-      repo: 'octocat/Pulseboard',
+      repo: 'boy-offi9-inc/scifi-ui-kit',
       video: '',
     },
     {
-      title: 'Tinyqueue',
+      title: 'Playfold',
       role: 'Author',
-      year: '2025',
-      description: 'Sample project: a zero-dependency job queue on top of SQLite, safe to run behind a small VPS.',
-      tags: ['Node.js', 'SQLite', 'Queues'],
-      url: 'https://github.com/octocat/tinyqueue',
+      year: '2026',
+      description: 'Tiny, framework-agnostic SDK for embedding media players — bring your own UI, React/Vue/vanilla all work.',
+      tags: ['TypeScript', 'SDK', 'Media'],
+      url: 'https://github.com/boy-offi9-inc/Playfold',
       image: '',
-      repo: 'octocat/tinyqueue',
+      repo: 'boy-offi9-inc/Playfold',
       video: '',
     },
     {
-      title: 'Mapkit Lite',
+      title: 'reqkit',
       role: 'Author',
-      year: '2025',
-      description: 'Sample project: a lightweight map rendering layer with vector tiles and smooth pinch zoom.',
-      tags: ['WebGL', 'Maps', 'TypeScript'],
-      url: 'https://github.com/octocat/mapkit-lite',
+      year: '2026',
+      description: 'Small, composable HTTP helpers — retry with backoff, timeouts, normalized errors, rate limiter, circuit breaker, response cache, SSE/NDJSON streams and mock fetch. Works alongside fetch/axios/anything.',
+      tags: ['JavaScript', 'HTTP', 'Resilience'],
+      url: 'https://github.com/boy-offi9-inc/reqkit',
       image: '',
-      repo: 'octocat/mapkit-lite',
+      repo: 'boy-offi9-inc/reqkit',
       video: '',
     },
     {
-      title: 'Formstone',
+      title: 'apk-unravel',
       role: 'Author',
-      year: '2025',
-      description: 'Sample project: schema-driven forms with inline validation and accessible keyboard flows.',
-      tags: ['React', 'Forms', 'A11y'],
-      url: 'https://github.com/octocat/formstone',
+      year: '2026',
+      description: 'Decompile any APK into one readable report — permissions by risk, exported components, deep links, native libs, and URL/secret scanning. Works on Termux.',
+      tags: ['JavaScript', 'Android', 'Reverse engineering'],
+      url: 'https://github.com/boy-offi9-inc/apk-unravel',
       image: '',
-      repo: 'octocat/formstone',
+      repo: 'boy-offi9-inc/apk-unravel',
       video: '',
     },
     {
@@ -96,7 +94,7 @@ export const site = {
     },
   ],
   // Live weather and local time. Set to null to turn off.
-  weather: { lat: 40.7128, lon: -74.006, label: 'New York' },
+  weather: { lat: 5.6037, lon: -0.1870, label: 'Accra' },
 
   // Optional HD assets. Leave "" to keep the built-in look. Files go in public/assets/, paths have no leading slash.
   assets: {
@@ -121,8 +119,8 @@ export const site = {
     ],
   },
   world: {
-    name: 'Jordan Avery',
-    mark: 'JA', // two letters
+    name: 'Boy Offi9',
+    mark: 'BO', // two letters
     subtitle: 'Dev room',
     startHour: 10.5, // 0-24
     dayLengthSeconds: 120, // seconds per day

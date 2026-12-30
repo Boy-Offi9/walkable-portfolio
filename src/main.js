@@ -127,6 +127,13 @@ const toast = msg => {
   clearTimeout(toastT);
   toastT = setTimeout(() => toastEl.classList.remove('on'), 1800);
 };
+// surface render-loop killers instead of dying silently
+const loopErr = e => {
+  console.error(e.error || e.reason || e);
+  toast('err: ' + ((e.error || e.reason || e).message || 'unknown').slice(0, 60));
+};
+addEventListener('error', loopErr);
+addEventListener('unhandledrejection', loopErr);
 const atView = () => Math.hypot(P.x - W.view.x, P.z - W.view.z) < 0.5;
 function hashFor(withTime) {
   let path = '';
